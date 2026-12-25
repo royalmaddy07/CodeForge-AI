@@ -1,200 +1,145 @@
-﻿# CodeForge-AI
+# CodeForge-AI
 
-**A conversational programming tutor built with Python, Google Gemini, LangChain, and LangGraph, with a separate PDF indexing and semantic search pipeline.**
+A document-grounded programming tutor with an ASCII terminal workspace. Upload programming notes, ask follow-up questions, and trace answers to their original PDF pages.
 
-CodeForge-AI helps learners explore programming concepts through a terminal chat interface. It preserves conversation context during a running session so users can ask follow-up questions. Its document pipeline turns PDF notes into searchable embeddings stored locally in Chroma.
+**LangGraph / Gemini / ChromaDB / SQLite / Streamlit**
 
-The project demonstrates stateful LLM workflow design, prompt engineering, document processing, and vector search through a modular Python implementation.
+![CodeForge-AI workspace](docs/workspace-desktop.png)
 
-## Features and current scope
+[Empty workspace](docs/workspace-empty.png) / [Mobile](docs/workspace-mobile.png) / [Architecture](docs/architecture.md) / [Deployment](docs/deployment.md)
 
-- **Programming tutor:** Uses Gemini 2.5 Flash with instructions to explain concepts clearly, provide examples, and discuss time and space complexity when relevant.
-- **Contextual conversations:** LangGraph maintains message state and checkpoints conversations in memory, enabling follow-up questions within the same running process.
-- **PDF indexing:** Loads PDF pages, splits text into overlapping chunks, generates Gemini embeddings, and stores documents in a persistent local Chroma collection.
-- **Semantic search:** Retrieves matching document chunks, with a default of three results. The standalone example prints source, page, and content.
-- **Modular implementation:** Separates the terminal interface, model configuration, prompts, workflow, ingestion, retrieval, and vector storage.
+## Getting started
 
-**Implementation status:** The conversational tutor and document search run independently. Retrieved context is not yet passed to the tutor, so the application does not currently provide end-to-end retrieval-augmented generation (RAG).
+Python **3.14** is the supported baseline. Verified locally with Python 3.14.3 on Windows.
 
-## Architecture
-
-### Conversational workflow
-
-```mermaid
-flowchart LR
-    A[Terminal input] --> B[LangGraph message state]
-    B --> C[Tutor prompt and conversation history]
-    C --> D[Gemini 2.5 Flash]
-    D --> E[Assistant message]
-    E --> F[Terminal output]
-    B <--> G[In-memory checkpoint]
-```
-
-The graph follows `START -> chatbot -> END`. Each invocation adds a user message, formats the conversation history with the tutor's system instructions, calls Gemini, and appends the response to the message state. The CLI uses a fixed `thread_id` of `user1`; checkpoints survive between turns but are cleared when the process ends.
-
-### Document search pipeline
-
-```mermaid
-flowchart LR
-    A[PDF notes] --> B[PyPDFLoader]
-    B --> C[Text chunks]
-    C --> D[Gemini embeddings]
-    D --> E[(Local Chroma database)]
-    F[Search query] --> G[Query embedding and similarity search]
-    E --> G
-    G --> H[Top matching chunks and metadata]
-```
-
-Documents are split into chunks of **500 characters** with **100 characters of overlap**. The vector store uses `gemini-embedding-001`, the collection `ai_tutor_notes`, and the persistence directory `./chroma_db`.
-
-## Technology stack
-
-| Technology | Role in the project |
-| --- | --- |
-| Python | Application logic and command-line interface |
-| LangChain | Prompt templates, messages, document loading, and text splitting |
-| LangGraph | Message state, workflow execution, and in-memory checkpointing |
-| Google Gemini 2.5 Flash | Response generation, configured with `temperature=0` |
-| Google Gemini Embeddings | Document and query embeddings for semantic search |
-| Chroma | Local persistent vector storage and similarity search |
-| python-dotenv | Loads API credentials from a local `.env` file |
-
-## Project structure
-
-```text
-CodeForge-AI/
-|-- app.py              # Interactive terminal chat entry point
-|-- chatbot.py          # Gemini chat model configuration
-|-- graph.py            # LangGraph workflow and in-memory checkpointer
-|-- prompts.py          # Programming tutor prompt and history placeholder
-|-- ingest.py           # PDF loading, chunking, and indexing
-|-- retriever.py        # Similarity search and standalone search example
-|-- vector_store.py     # Gemini embeddings and persistent Chroma connection
-|-- memory.py           # Earlier chat-history helper; unused by the active graph
-|-- requirements.txt    # Pinned Python dependencies
-|-- .env.example        # API key configuration template
-|-- .gitignore
-`-- README.md
-```
-
-The `data/` and `chroma_db/` directories are local artifacts excluded from Git. Supply your own PDF before running ingestion.
-
-## Run locally
-
-You need Python 3.10 or later, a Google API key with access to the configured models, and an internet connection for model and embedding calls.
-
-### 1. Clone and install
-
-```bash
+```powershell
 git clone https://github.com/royalmaddy07/CodeForge-AI.git
 cd CodeForge-AI
-python -m venv venv
-```
-
-Activate the environment in PowerShell:
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-Or on macOS/Linux:
-
-```bash
-source venv/bin/activate
-```
-
-Install the pinned dependencies:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-For PDF indexing and document search, also install the integrations imported by those modules. These are currently missing from `requirements.txt`:
-
-```bash
-python -m pip install langchain-community langchain-text-splitters langchain-chroma pypdf
-```
-
-### 2. Configure credentials
-
-Copy `.env.example` to `.env` in the project root. In PowerShell:
-
-```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-lock.txt
 Copy-Item .env.example .env
 ```
 
-On macOS/Linux:
+Set `GOOGLE_API_KEY` in `.env`; Gemini is the default mode. Run `python scripts/create_user.py owner` and put its JSON output in `CODEFORGE_USERS` in `.env` (single-quote the JSON). Sign in with that username and password. Then start the app:
 
-```bash
-cp .env.example .env
+```powershell
+streamlit run streamlit_app.py
 ```
 
-Set your key in `.env`:
+On macOS/Linux use `source .venv/bin/activate` and `cp .env.example .env`.
 
-```dotenv
-GOOGLE_API_KEY="your-google-api-key-here"
-```
+Add a text-based PDF in the document panel, select **[>] Index document**, and ask your question. Open **[+] SOURCES** to inspect filenames, page numbers, and exact excerpts. **[~] Session controls** lets you save or restore a conversation ID and clear messages. **[+] New conversation** opens a separate document workspace.
 
-The `.env` file is excluded from Git. Model and embedding requests use your Google API account and may incur usage charges.
+## Configuration
 
-### 3. Start the tutor
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `GOOGLE_API_KEY` | Server-side Gemini credential | Required in Gemini mode |
+| `TUTOR_MODE` | `gemini` for generated tutoring; `offline` for source excerpts | `gemini` |
+| `GEMINI_MODEL` | Generation model | `gemini-2.5-flash` |
+| `TUTOR_DATA_DIR` | Writable persistent index/history directory | `runtime/` in the checkout |
 
-Run commands from the project root:
+Gemini mode sends document text to Google for embeddings, and source excerpts and bounded history for generation. Provider usage may incur charges. `offline` uses local hashed-word retrieval and returns verbatim excerpts; it does not generate explanations. Modes use separate document collections: re-index documents when switching modes.
 
-```bash
-python app.py
-```
-
-Example questions to try:
+## Repository structure
 
 ```text
-You: Explain binary search with a Python example.
-You: What is its time and space complexity?
-You: How would the implementation change for a descending array?
+CodeForge-AI/
+|-- codeforge/
+|   |-- config.py               # Settings and user-facing errors
+|   |-- ingestion.py            # PDF parsing and repeat-safe indexing
+|   |-- retrieval.py            # Conversational queries and scored search
+|   |-- workflow.py             # LangGraph orchestration and citations
+|   |-- llm.py                  # Lazy Gemini client
+|   |-- prompts.py              # Grounding instructions
+|   |-- cli.py                  # Terminal client
+|   |-- storage/
+|   |   |-- conversations.py    # Transactional SQLite history
+|   |   `-- vectors.py          # Chroma and embedding providers
+|   `-- ui/
+|       |-- app.py              # Streamlit workspace
+|       |-- theme.css           # ASCII terminal theme
+|       `-- *.svg               # Local avatar assets
+|-- scripts/                    # Evaluation, sample generation, screenshots
+|-- tests/                      # Service and UI checks
+|-- samples/                    # Original, MIT-licensed PDF fixture
+|-- evaluation/                 # Questions and recorded results
+|-- docs/                       # Architecture, deployment, screenshots
+|-- .github/workflows/          # Continuous integration
+|-- .streamlit/config.toml      # Theme and upload limits
+|-- streamlit_app.py            # Web deployment entry point
+|-- app.py                      # Terminal entry point
+|-- pyproject.toml              # Package metadata and CLI commands
+`-- Dockerfile
 ```
 
-Type `exit` to quit. The current terminal interface displays the name `AI Tutor`.
+## Terminal client
 
-### 4. Index and search PDF notes
-
-Place a text-based PDF at `data/os_notes.pdf`, the default path in `ingest.py`, then run:
-
-```bash
-python ingest.py
-python retriever.py
+```powershell
+python -m codeforge.ingestion samples/programming_notes.pdf --session study
+python -m codeforge --session study
 ```
 
-The retrieval example searches for the CPU scheduling algorithm that uses a time quantum and prints matching chunks. Change the example question in `retriever.py`, or use the helper directly:
+Use the same session ID for ingestion and questions. `python app.py --session study` also works. Type `exit`, Ctrl+C, or EOF to leave. The included 12-page fixture contains original notes distributed under MIT; see [provenance](samples/README.md).
 
-```python
-from retriever import retrieve_documents
+## Architecture
 
-documents = retrieve_documents("How does round-robin scheduling work?", k=3)
-
-for document in documents:
-    print(document.metadata)
-    print(document.page_content)
+```mermaid
+flowchart LR
+    PDF[PDF upload] --> Index[Validate / split / index]
+    Index --> Chroma[(Chroma)]
+    Question[Question] --> Resolve[Resolve follow-up]
+    SQLite[(SQLite history)] --> Resolve
+    Resolve --> Retrieve[Retrieve source passages]
+    Chroma --> Retrieve
+    Retrieve --> Generate[Gemini or source excerpts]
+    Generate --> Validate[Validate citation labels]
+    Validate --> Answer[Answer and source excerpts]
+    Answer --> SQLite
 ```
 
-To index another PDF, change the path in `ingest.py` or call `ingest_pdf(file_path)` from Python. Ingestion appends documents to the collection; repeatedly indexing the same PDF can create duplicate entries.
+Content-addressed chunk IDs skip repeat uploads. Each conversation has a separate document collection. Complete turns persist in SQLite. Context is limited to three retrieved chunks and 12,000 characters of recent history. Empty or weak retrieval produces an explicit abstention.
 
-## Engineering decisions and limitations
+## Verification
 
-- **Explicit state management:** `MessagesState` and `InMemorySaver` manage the active conversation. The older helper in `memory.py` is not part of the running chat workflow.
-- **Separate storage lifetimes:** Chat history lasts for the Python process; document embeddings persist on disk in Chroma.
-- **Independent retrieval layer:** Ingestion and search can be exercised without running the tutor, providing a foundation for integrating document context into generation.
-- **Prototype scope:** The current application uses synchronous calls and a single fixed chat thread. It has no web interface, authentication, persistent chat history, automated test suite, or evaluation benchmarks.
+```powershell
+python -m pip check
+python -m pytest -q
+python scripts/evaluate.py
+```
 
-## Next steps
+**30 automated tests pass**, covering indexing, duplicate prevention, invalid/encrypted/empty PDFs, credentials, retrieval, source labels, persistence, session isolation, follow-ups, API failures, CLI EOF handling, and the upload-workspace/chat/reset/new-conversation UI flow. Browser screenshots additionally exercise actual PDF upload and source expansion on desktop and mobile.
 
-- Connect retrieved document context to the LangGraph response workflow and expose source references.
-- Add persistent conversation checkpoints and configurable thread IDs.
-- Consolidate document-search dependencies into `requirements.txt`.
-- Add duplicate-safe ingestion, API error handling, and retrieval quality evaluation.
-- Add response streaming and a web interface.
+The [26-question offline evaluation](evaluation/results.json) includes 24 answerable questions with expected passages and two unrelated questions. Expected passages appear in the top three for **23/24 (95.8%)** questions. Both unrelated questions abstain. These are lexical retrieval/excerpt results, not Gemini answer accuracy. The report records median/p95 response latency and every individual result; timings exclude startup and indexing. This small, synthetic dataset is a baseline rather than independent evidence of generalization.
 
-## Author
+`python scripts/live_smoke.py` verifies Gemini indexing and two cited responses, including a follow-up. It requires credentials and makes billable API calls. [Recorded live results](evaluation/live-smoke.json) are a functional check, not a broad quality benchmark.
 
-**Yash Patel** - [GitHub](https://github.com/royalmaddy07)
+CI checks dependencies, runs tests and evaluation, and uploads the result artifact. CI has been configured but has not been executed on the remote repository as part of this change. `requirements-runtime.txt` pins direct runtime dependencies; `requirements.txt` installs the lock; `requirements-lock.txt` freezes the verified environment with development tools.
 
-[CodeForge-AI repository](https://github.com/royalmaddy07/CodeForge-AI)
+## Deployment and storage
+
+See [deployment instructions](docs/deployment.md) for Streamlit Community Cloud, account provisioning, secrets, and Docker. Community Cloud local storage is ephemeral: conversations, indexed documents and usage counters can disappear on rebuilds or restarts. The Dockerfile has a non-root user and health check; the Linux container build and service checks are verified locally. See the deployment guide for Community Cloud setup.
+
+Credentials, local PDFs, databases, environments, and generated caches are excluded from Git. Browser assets are local; the interface does not depend on a font CDN.
+
+## Limits
+
+- Text PDFs only, up to 10 MB and 200 pages. Scanned documents require OCR beforehand.
+- A password login is required by default. Workspaces are scoped to the signed-in user; question/upload/login limits apply across conversations. Administrators provision users with salted password hashes.
+- Citation labels are validated; semantic support for every generated claim is not guaranteed. The retrieval cutoff needs corpus-specific calibration.
+- A changed file adds a new version; old chunks remain. Start a new conversation for a clean corpus. Clearing messages retains documents.
+- No streaming, code execution, OCR, or document deletion interface is included. Legacy `chroma_db/` collections are not migrated automatically.
+
+## Development assets
+
+```powershell
+python scripts/make_sample.py
+python scripts/capture_screenshots.py
+```
+
+Screenshot capture uses a temporary workspace and Microsoft Edge. Pass `--mode gemini` to capture generated answers; this requires a key and makes provider calls. The default is local excerpt retrieval. Windows process cleanup may require an unrestricted terminal.
+
+## License
+
+[MIT](LICENSE), including the original sample notes.

@@ -1,6 +1,28 @@
+# Credentials and local configuration
 .env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+# Environments
+venv/
+.venv*/
+# Runtime and local source material
+/runtime/
+/data/
+/chroma_db/
 notes.md
-/venv
+# Python and tooling
 __pycache__/
-/data
-/chroma_db
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,21 @@
+name: checks
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+      - run: pip install -r requirements-lock.txt
+      - run: python -m pip check
+      - run: python -m pytest -q
+      - run: python scripts/evaluate.py
+      - run: docker build -t codeforge-ai:ci .
+      - run: docker run --rm codeforge-ai:ci python -m pytest -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-results
+          path: evaluation/results.json

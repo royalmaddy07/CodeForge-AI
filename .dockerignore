@@ -1,0 +1,15 @@
+venv
+.venv*
+.env
+.git
+runtime
+chroma_db
+data
+__pycache__
+.pytest_cache
+.env.*
+.streamlit/secrets.toml
+notes.md
+*.egg-info
+build
+dist

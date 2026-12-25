@@ -1,234 +1,145 @@
-# 🧠 CodeMentor AI
+# CodeForge-AI
 
-An intelligent, conversational **programming tutor** powered by **Google Gemini 2.5 Flash** and built with the **LangChain** framework. CodeMentor AI explains programming concepts clearly, remembers conversation context across turns, and delivers a seamless learning experience — all from the terminal.
+A document-grounded programming tutor with an ASCII terminal workspace. Upload programming notes, ask follow-up questions, and trace answers to their original PDF pages.
 
----
+**LangGraph / Gemini / ChromaDB / SQLite / Streamlit**
 
-## ✨ Features
+![CodeForge-AI workspace](docs/workspace-desktop.png)
 
-- **Expert Programming Tutoring** — Get clear, structured explanations of any programming concept.
-- **Conversational Memory** — The chatbot remembers previous messages within a session, enabling natural follow-up questions.
-- **Session Management** — Supports independent conversation histories per user via session IDs.
-- **Modular Architecture** — Clean separation of concerns across dedicated modules (LLM, prompts, chains, memory).
-- **LangChain LCEL Pipelines** — Uses LangChain Expression Language for composable, maintainable chains.
-- **Easily Extensible** — Swap the LLM provider, add new prompt templates, or plug in a persistent memory backend — all without restructuring the app.
+[Empty workspace](docs/workspace-empty.png) / [Mobile](docs/workspace-mobile.png) / [Architecture](docs/architecture.md) / [Deployment](docs/deployment.md)
 
----
+## Getting started
 
-## 🏗️ Architecture
+Python **3.14** is the supported baseline. Verified locally with Python 3.14.3 on Windows.
 
-```
-User Input
-    │
-    ▼
-┌──────────────────────────────────────────────────┐
-│              Conversation Chain                  │
-│  ┌────────────┐  ┌─────────┐  ┌──────────────┐  │
-│  │   Prompt    │→│   LLM   │→│ Output Parser │  │
-│  │  Template   │  │ (Gemini)│  │  (StrOutput)  │  │
-│  └────────────┘  └─────────┘  └──────────────┘  │
-│         ▲                                        │
-│         │                                        │
-│  ┌──────────────────────┐                        │
-│  │  Message History     │                        │
-│  │  (In-Memory Store)   │                        │
-│  └──────────────────────┘                        │
-└──────────────────────────────────────────────────┘
-    │
-    ▼
-  Response
+```powershell
+git clone https://github.com/royalmaddy07/CodeForge-AI.git
+cd CodeForge-AI
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-lock.txt
+Copy-Item .env.example .env
 ```
 
-The pipeline follows the LangChain Expression Language (LCEL) pattern:
+Set `GOOGLE_API_KEY` in `.env`; Gemini is the default mode. Run `python scripts/create_user.py owner` and put its JSON output in `CODEFORGE_USERS` in `.env` (single-quote the JSON). Sign in with that username and password. Then start the app:
 
-```
-Variables → Prompt Template → LLM → Output Parser → Response
-```
-
-Conversation history is automatically injected, stored, and updated by `RunnableWithMessageHistory`.
-
----
-
-## 📁 Project Structure
-
-```
-CodeMentor-AI/
-│
-├── app.py              # Application entry point and main interaction loop
-├── chatbot.py          # LLM configuration (Google Gemini 2.5 Flash)
-├── prompts.py          # Prompt templates with system instructions
-├── chains.py           # LCEL chain definitions and conversation chain setup
-├── memory.py           # Session-based conversation history management
-│
-├── requirements.txt    # Python dependencies
-├── .env.example        # Environment variable template
-├── .gitignore          # Git ignore rules
-└── README.md           # Project documentation
+```powershell
+streamlit run streamlit_app.py
 ```
 
-| Module | Responsibility |
-|---|---|
-| `app.py` | Runs the interactive loop; takes user input and displays responses |
-| `chatbot.py` | Initializes the LLM (Gemini 2.5 Flash) with configuration |
-| `prompts.py` | Defines reusable `ChatPromptTemplate` with system and human messages |
-| `chains.py` | Connects prompt → LLM → parser via LCEL; wraps with message history |
-| `memory.py` | Provides in-memory chat history storage and retrieval per session |
+On macOS/Linux use `source .venv/bin/activate` and `cp .env.example .env`.
 
----
+Add a text-based PDF in the document panel, select **[>] Index document**, and ask your question. Open **[+] SOURCES** to inspect filenames, page numbers, and exact excerpts. **[~] Session controls** lets you save or restore a conversation ID and clear messages. **[+] New conversation** opens a separate document workspace.
 
-## 🚀 Getting Started
+## Configuration
 
-### Prerequisites
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `GOOGLE_API_KEY` | Server-side Gemini credential | Required in Gemini mode |
+| `TUTOR_MODE` | `gemini` for generated tutoring; `offline` for source excerpts | `gemini` |
+| `GEMINI_MODEL` | Generation model | `gemini-2.5-flash` |
+| `TUTOR_DATA_DIR` | Writable persistent index/history directory | `runtime/` in the checkout |
 
-- **Python 3.10+**
-- A **Google AI API Key** ([Get one here](https://aistudio.google.com/apikey))
+Gemini mode sends document text to Google for embeddings, and source excerpts and bounded history for generation. Provider usage may incur charges. `offline` uses local hashed-word retrieval and returns verbatim excerpts; it does not generate explanations. Modes use separate document collections: re-index documents when switching modes.
 
-### Installation
+## Repository structure
 
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/royalmaddy07/CodeMentor-AI.git
-   cd CodeMentor-AI
-   ```
-
-2. **Create and activate a virtual environment**
-
-   ```bash
-   # Windows
-   python -m venv venv
-   venv\Scripts\activate
-
-   # macOS / Linux
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
-
-3. **Install dependencies**
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Configure environment variables**
-
-   ```bash
-   # Copy the example file
-   cp .env.example .env
-   ```
-
-   Open `.env` and replace the placeholder with your actual API key:
-
-   ```env
-   GOOGLE_API_KEY = "your-google-api-key-here"
-   ```
-
-### Usage
-
-```bash
-python app.py
+```text
+CodeForge-AI/
+|-- codeforge/
+|   |-- config.py               # Settings and user-facing errors
+|   |-- ingestion.py            # PDF parsing and repeat-safe indexing
+|   |-- retrieval.py            # Conversational queries and scored search
+|   |-- workflow.py             # LangGraph orchestration and citations
+|   |-- llm.py                  # Lazy Gemini client
+|   |-- prompts.py              # Grounding instructions
+|   |-- cli.py                  # Terminal client
+|   |-- storage/
+|   |   |-- conversations.py    # Transactional SQLite history
+|   |   `-- vectors.py          # Chroma and embedding providers
+|   `-- ui/
+|       |-- app.py              # Streamlit workspace
+|       |-- theme.css           # ASCII terminal theme
+|       `-- *.svg               # Local avatar assets
+|-- scripts/                    # Evaluation, sample generation, screenshots
+|-- tests/                      # Service and UI checks
+|-- samples/                    # Original, MIT-licensed PDF fixture
+|-- evaluation/                 # Questions and recorded results
+|-- docs/                       # Architecture, deployment, screenshots
+|-- .github/workflows/          # Continuous integration
+|-- .streamlit/config.toml      # Theme and upload limits
+|-- streamlit_app.py            # Web deployment entry point
+|-- app.py                      # Terminal entry point
+|-- pyproject.toml              # Package metadata and CLI commands
+`-- Dockerfile
 ```
 
-Start typing programming topics or questions, and CodeMentor AI will provide detailed explanations:
+## Terminal client
 
-```
-Topic: Binary Search
-Binary Search is a highly efficient searching algorithm that works on sorted arrays...
-
-Topic: What is its time complexity?
-As I mentioned, Binary Search has a time complexity of O(log n)...
+```powershell
+python -m codeforge.ingestion samples/programming_notes.pdf --session study
+python -m codeforge --session study
 ```
 
-> 💡 The chatbot remembers your previous messages within the session, so you can ask follow-up questions naturally.
+Use the same session ID for ingestion and questions. `python app.py --session study` also works. Type `exit`, Ctrl+C, or EOF to leave. The included 12-page fixture contains original notes distributed under MIT; see [provenance](samples/README.md).
 
----
+## Architecture
 
-## 🛠️ Tech Stack
-
-| Technology | Purpose |
-|---|---|
-| [LangChain](https://www.langchain.com/) | Framework for building LLM-powered applications |
-| [Google Gemini 2.5 Flash](https://deepmind.google/technologies/gemini/) | Large Language Model for generating responses |
-| [LangChain LCEL](https://python.langchain.com/docs/concepts/lcel/) | Expression language for composing chains |
-| [Python-dotenv](https://pypi.org/project/python-dotenv/) | Secure environment variable management |
-
----
-
-## 🔧 Configuration
-
-### Switching the LLM
-
-To use a different model, update [chatbot.py](chatbot.py):
-
-```python
-# Example: Switch to a different Gemini model
-llm = ChatGoogleGenerativeAI(
-    model="gemini-2.5-pro",
-    temperature=0.7  # Higher = more creative responses
-)
+```mermaid
+flowchart LR
+    PDF[PDF upload] --> Index[Validate / split / index]
+    Index --> Chroma[(Chroma)]
+    Question[Question] --> Resolve[Resolve follow-up]
+    SQLite[(SQLite history)] --> Resolve
+    Resolve --> Retrieve[Retrieve source passages]
+    Chroma --> Retrieve
+    Retrieve --> Generate[Gemini or source excerpts]
+    Generate --> Validate[Validate citation labels]
+    Validate --> Answer[Answer and source excerpts]
+    Answer --> SQLite
 ```
 
-### Adding New Prompt Templates
+Content-addressed chunk IDs skip repeat uploads. Each conversation has a separate document collection. Complete turns persist in SQLite. Context is limited to three retrieved chunks and 12,000 characters of recent history. Empty or weak retrieval produces an explicit abstention.
 
-Create new templates in [prompts.py](prompts.py) for different tutoring personas:
+## Verification
 
-```python
-math_prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are an expert mathematics tutor. Explain concepts step by step."),
-    MessagesPlaceholder(variable_name="history"),
-    ("human", "{topic}")
-])
+```powershell
+python -m pip check
+python -m pytest -q
+python scripts/evaluate.py
 ```
 
-### Persistent Memory
+**30 automated tests pass**, covering indexing, duplicate prevention, invalid/encrypted/empty PDFs, credentials, retrieval, source labels, persistence, session isolation, follow-ups, API failures, CLI EOF handling, and the upload-workspace/chat/reset/new-conversation UI flow. Browser screenshots additionally exercise actual PDF upload and source expansion on desktop and mobile.
 
-The current implementation uses in-memory storage. To persist conversations, replace the memory backend in [memory.py](memory.py) with:
+The [26-question offline evaluation](evaluation/results.json) includes 24 answerable questions with expected passages and two unrelated questions. Expected passages appear in the top three for **23/24 (95.8%)** questions. Both unrelated questions abstain. These are lexical retrieval/excerpt results, not Gemini answer accuracy. The report records median/p95 response latency and every individual result; timings exclude startup and indexing. This small, synthetic dataset is a baseline rather than independent evidence of generalization.
 
-- **Redis** — For fast, distributed session storage
-- **PostgreSQL** — For durable, queryable conversation logs
-- **MongoDB** — For flexible document-based storage
+`python scripts/live_smoke.py` verifies Gemini indexing and two cited responses, including a follow-up. It requires credentials and makes billable API calls. [Recorded live results](evaluation/live-smoke.json) are a functional check, not a broad quality benchmark.
 
-The modular design means no changes are needed in the chain or application logic.
+CI checks dependencies, runs tests and evaluation, and uploads the result artifact. CI has been configured but has not been executed on the remote repository as part of this change. `requirements-runtime.txt` pins direct runtime dependencies; `requirements.txt` installs the lock; `requirements-lock.txt` freezes the verified environment with development tools.
 
----
+## Deployment and storage
 
-## 🗺️ Roadmap
+See [deployment instructions](docs/deployment.md) for Streamlit Community Cloud, account provisioning, secrets, and Docker. Community Cloud local storage is ephemeral: conversations, indexed documents and usage counters can disappear on rebuilds or restarts. The Dockerfile has a non-root user and health check; the Linux container build and service checks are verified locally. See the deployment guide for Community Cloud setup.
 
-- [ ] Add a web-based UI (Streamlit / Gradio)
-- [ ] Implement persistent memory with Redis or PostgreSQL
-- [ ] Support multiple tutor personas (Math, Science, Interview Coach)
-- [ ] Add RAG (Retrieval-Augmented Generation) for documentation-aware tutoring
-- [ ] Implement token-aware memory strategies (sliding window, summarization)
-- [ ] Add streaming responses for real-time output
+Credentials, local PDFs, databases, environments, and generated caches are excluded from Git. Browser assets are local; the interface does not depend on a font CDN.
 
----
+## Limits
 
-## 🤝 Contributing
+- Text PDFs only, up to 10 MB and 200 pages. Scanned documents require OCR beforehand.
+- A password login is required by default. Workspaces are scoped to the signed-in user; question/upload/login limits apply across conversations. Administrators provision users with salted password hashes.
+- Citation labels are validated; semantic support for every generated claim is not guaranteed. The retrieval cutoff needs corpus-specific calibration.
+- A changed file adds a new version; old chunks remain. Start a new conversation for a clean corpus. Clearing messages retains documents.
+- No streaming, code execution, OCR, or document deletion interface is included. Legacy `chroma_db/` collections are not migrated automatically.
 
-Contributions are welcome! Here's how to get started:
+## Development assets
 
-1. **Fork** the repository
-2. **Create** a feature branch (`git checkout -b feature/amazing-feature`)
-3. **Commit** your changes (`git commit -m 'Add amazing feature'`)
-4. **Push** to the branch (`git push origin feature/amazing-feature`)
-5. **Open** a Pull Request
+```powershell
+python scripts/make_sample.py
+python scripts/capture_screenshots.py
+```
 
----
+Screenshot capture uses a temporary workspace and Microsoft Edge. Pass `--mode gemini` to capture generated answers; this requires a key and makes provider calls. The default is local excerpt retrieval. Windows process cleanup may require an unrestricted terminal.
 
-## 📄 License
+## License
 
-This project is open source and available under the [MIT License](LICENSE).
-
----
-
-## 📬 Contact
-
-**Yash Patel** — [@royalmaddy07](https://github.com/royalmaddy07)
-
-Project Link: [https://github.com/royalmaddy07/CodeMentor-AI](https://github.com/royalmaddy07/CodeMentor-AI)
-
----
-
-<p align="center">
-  Built with ❤️ using LangChain & Google Gemini
-</p>
+[MIT](LICENSE), including the original sample notes.

@@ -1,0 +1,338 @@
+{
+  "mode": "offline hashed-word retrieval + verbatim excerpts; NOT Gemini answer quality",
+  "python": "3.14.3",
+  "generated_at": "2026-12-25T18:02:55.456901+00:00",
+  "questions": 26,
+  "retrieval_hit_at_3": 0.9583333333333334,
+  "unanswerable_abstention_rate": 1.0,
+  "citation_format_valid_rate": 1.0,
+  "median_response_ms": 9.915,
+  "p95_response_ms": 12.38,
+  "notes": "Warm local query timing includes graph, retrieval and SQLite write; excludes indexing and startup. Synthetic same-author dataset; no semantic citation correctness or live API latency measurement.",
+  "results": [
+    {
+      "id": 1,
+      "question": "What does binary search require?",
+      "expected_page": 1,
+      "expected_passage": "sorted array",
+      "hit": true,
+      "retrieved_pages": [
+        1,
+        2
+      ],
+      "latency_ms": 14.0,
+      "citation_valid": true
+    },
+    {
+      "id": 2,
+      "question": "What is the time complexity of binary search?",
+      "expected_page": 1,
+      "expected_passage": "O(log n)",
+      "hit": true,
+      "retrieved_pages": [
+        1,
+        2,
+        6
+      ],
+      "latency_ms": 11.34,
+      "citation_valid": true
+    },
+    {
+      "id": 3,
+      "question": "Does linear search work on unsorted input?",
+      "expected_page": 2,
+      "expected_passage": "unsorted input",
+      "hit": true,
+      "retrieved_pages": [
+        2,
+        1
+      ],
+      "latency_ms": 10.28,
+      "citation_valid": true
+    },
+    {
+      "id": 4,
+      "question": "What is the worst-case time of linear search?",
+      "expected_page": 2,
+      "expected_passage": "O(n)",
+      "hit": true,
+      "retrieved_pages": [
+        2,
+        1,
+        5
+      ],
+      "latency_ms": 9.86,
+      "citation_valid": true
+    },
+    {
+      "id": 5,
+      "question": "What order does a stack use?",
+      "expected_page": 3,
+      "expected_passage": "LIFO",
+      "hit": true,
+      "retrieved_pages": [
+        3,
+        7
+      ],
+      "latency_ms": 9.69,
+      "citation_valid": true
+    },
+    {
+      "id": 6,
+      "question": "What does pop remove from a stack?",
+      "expected_page": 3,
+      "expected_passage": "top item",
+      "hit": true,
+      "retrieved_pages": [
+        3,
+        7,
+        11
+      ],
+      "latency_ms": 9.96,
+      "citation_valid": true
+    },
+    {
+      "id": 7,
+      "question": "What order does a queue use?",
+      "expected_page": 4,
+      "expected_passage": "FIFO",
+      "hit": true,
+      "retrieved_pages": [
+        4
+      ],
+      "latency_ms": 10.47,
+      "citation_valid": true
+    },
+    {
+      "id": 8,
+      "question": "Which structure does breadth-first search use?",
+      "expected_page": 4,
+      "expected_passage": "queue",
+      "hit": true,
+      "retrieved_pages": [
+        4,
+        1,
+        2
+      ],
+      "latency_ms": 9.58,
+      "citation_valid": true
+    },
+    {
+      "id": 9,
+      "question": "What is a hash table collision?",
+      "expected_page": 5,
+      "expected_passage": "same position",
+      "hit": true,
+      "retrieved_pages": [
+        5,
+        11
+      ],
+      "latency_ms": 9.87,
+      "citation_valid": true
+    },
+    {
+      "id": 10,
+      "question": "How does hash table chaining work?",
+      "expected_page": 5,
+      "expected_passage": "bucket",
+      "hit": true,
+      "retrieved_pages": [
+        5,
+        11
+      ],
+      "latency_ms": 10.49,
+      "citation_valid": true
+    },
+    {
+      "id": 11,
+      "question": "What is merge sort time complexity?",
+      "expected_page": 6,
+      "expected_passage": "O(n log n)",
+      "hit": true,
+      "retrieved_pages": [
+        6
+      ],
+      "latency_ms": 9.75,
+      "citation_valid": true
+    },
+    {
+      "id": 12,
+      "question": "Is merge sort stable?",
+      "expected_page": 6,
+      "expected_passage": "stable",
+      "hit": true,
+      "retrieved_pages": [
+        6
+      ],
+      "latency_ms": 10.11,
+      "citation_valid": true
+    },
+    {
+      "id": 13,
+      "question": "Why does recursion need a base case?",
+      "expected_page": 7,
+      "expected_passage": "stops recursion",
+      "hit": true,
+      "retrieved_pages": [
+        7
+      ],
+      "latency_ms": 10.26,
+      "citation_valid": true
+    },
+    {
+      "id": 14,
+      "question": "What does each recursive call use?",
+      "expected_page": 7,
+      "expected_passage": "stack frame",
+      "hit": true,
+      "retrieved_pages": [
+        7
+      ],
+      "latency_ms": 9.65,
+      "citation_valid": true
+    },
+    {
+      "id": 15,
+      "question": "Which scheduling algorithm uses a time quantum?",
+      "expected_page": 8,
+      "expected_passage": "Round robin",
+      "hit": true,
+      "retrieved_pages": [
+        8,
+        4
+      ],
+      "latency_ms": 9.25,
+      "citation_valid": true
+    },
+    {
+      "id": 16,
+      "question": "What happens after a round robin quantum expires?",
+      "expected_page": 8,
+      "expected_passage": "ready queue",
+      "hit": true,
+      "retrieved_pages": [
+        8
+      ],
+      "latency_ms": 10.28,
+      "citation_valid": true
+    },
+    {
+      "id": 17,
+      "question": "What are the four deadlock conditions?",
+      "expected_page": 9,
+      "expected_passage": "circular wait",
+      "hit": true,
+      "retrieved_pages": [
+        9
+      ],
+      "latency_ms": 9.16,
+      "citation_valid": true
+    },
+    {
+      "id": 18,
+      "question": "How can deadlock be prevented?",
+      "expected_page": 9,
+      "expected_passage": "Breaking one condition",
+      "hit": true,
+      "retrieved_pages": [
+        7,
+        9
+      ],
+      "latency_ms": 9.19,
+      "citation_valid": true
+    },
+    {
+      "id": 19,
+      "question": "What is virtual memory?",
+      "expected_page": 10,
+      "expected_passage": "virtual address space",
+      "hit": true,
+      "retrieved_pages": [
+        10
+      ],
+      "latency_ms": 8.94,
+      "citation_valid": true
+    },
+    {
+      "id": 20,
+      "question": "When does a page fault occur?",
+      "expected_page": 10,
+      "expected_passage": "not resident",
+      "hit": true,
+      "retrieved_pages": [
+        10,
+        5
+      ],
+      "latency_ms": 9.64,
+      "citation_valid": true
+    },
+    {
+      "id": 21,
+      "question": "What does an INNER JOIN return?",
+      "expected_page": 11,
+      "expected_passage": "matches in both tables",
+      "hit": true,
+      "retrieved_pages": [
+        11
+      ],
+      "latency_ms": 9.05,
+      "citation_valid": true
+    },
+    {
+      "id": 22,
+      "question": "What does a LEFT JOIN return?",
+      "expected_page": 11,
+      "expected_passage": "all rows from the left table",
+      "hit": false,
+      "retrieved_pages": [
+        11
+      ],
+      "latency_ms": 8.75,
+      "citation_valid": true
+    },
+    {
+      "id": 23,
+      "question": "What does ACID mean for a database transaction?",
+      "expected_page": 12,
+      "expected_passage": "atomicity",
+      "hit": true,
+      "retrieved_pages": [
+        12
+      ],
+      "latency_ms": 12.38,
+      "citation_valid": true
+    },
+    {
+      "id": 24,
+      "question": "What does transaction durability mean?",
+      "expected_page": 12,
+      "expected_passage": "survive a restart",
+      "hit": true,
+      "retrieved_pages": [
+        12
+      ],
+      "latency_ms": 11.29,
+      "citation_valid": true
+    },
+    {
+      "id": 25,
+      "question": "How do I bake a chocolate cake?",
+      "expected_page": null,
+      "expected_passage": null,
+      "hit": true,
+      "retrieved_pages": [],
+      "latency_ms": 12.32,
+      "citation_valid": true
+    },
+    {
+      "id": 26,
+      "question": "What is the weather forecast tomorrow?",
+      "expected_page": null,
+      "expected_passage": null,
+      "hit": true,
+      "retrieved_pages": [],
+      "latency_ms": 13.13,
+      "citation_valid": true
+    }
+  ]
+}

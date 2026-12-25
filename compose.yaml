@@ -1,0 +1,17 @@
+services:
+  codeforge:
+    build: .
+    image: codeforge-ai:local
+    env_file: .env
+    environment:
+      TUTOR_DATA_DIR: /app/runtime
+      CODEFORGE_REQUIRE_AUTH: "true"
+      PORT: "8501"
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - codeforge-data:/app/runtime
+    restart: unless-stopped
+    stop_grace_period: 30s
+volumes:
+  codeforge-data:

@@ -1,0 +1,15 @@
+# Architecture and boundaries
+
+Streamlit and CLI use the same Tutor service. A compiled LangGraph runs resolve -> retrieve -> generate. Follow-ups use bounded recent questions offline and a standalone-query rewrite with Gemini. Up to three scored Chroma chunks enter the answer prompt. Citation labels are checked against the retrieved source list before display. SQLite commits complete turns after successful generation; failed calls do not create partial turns.
+
+Each conversation ID maps to a separate Chroma collection; embedding modes use separate collections so dimensions cannot mix. PDF uploads are parsed from temporary files, capped at 10 MB and 200 pages, then removed. Stored chunks carry filename, one-based page and a content hash. Stable chunk IDs skip identical repeated uploads. Changed files are new versions: old chunks are retained; use a new conversation for a clean corpus.
+
+History is limited to the most recent 50 stored turns, then a 12,000-character budget for prompts. Questions are capped at 4,000 characters, retrieved context at three 800-character chunks, and Gemini output at 2,048 tokens. The history limit is a character budget, not an exact tokenizer budget. SQLite history persists across restarts; it is not a LangGraph checkpoint and does not resume an interrupted node.
+
+Source text and history are labeled as untrusted data in the generation prompt. Prompt instructions and label validation reduce some mistakes, but do not establish semantic grounding or prevent all prompt injection. Numeric citation checks prove a label exists, not that a claim follows from its source. The fixed cosine-distance cutoff of 0.90 is a baseline and needs corpus-specific calibration, especially for Gemini embeddings.
+
+Offline mode uses SHA-256 bucketed word counts with cosine search and returns exact excerpts. It is a deterministic lexical baseline, not a local LLM or semantic embedding model. Gemini mode sends document text to Google for embeddings and generation. No provider API calls occur in offline mode.
+
+The web client requires a configured username and password by default. Passwords are stored as salted scrypt hashes in deployment secrets; comparisons use constant-time verification. Authenticated session state lives on the browser connection and is cleared on sign-out. Workspace identifiers hash the username and requested conversation ID together, so identical IDs cannot cross users. Administrator-defined accounts have no public signup flow.
+
+SQLite transactions reserve per-user minute/day and global day usage before model or upload processing. Reservations count attempts, including failures. Login attempts have separate username and global caps. These are application-action limits rather than exact provider-token budgets. Login, conversation, and quota storage is local and intended for a single application instance. Community Cloud storage is ephemeral, so indexes, conversations, and counters may reset on rebuilds or restarts. Provider-side quota controls remain necessary.

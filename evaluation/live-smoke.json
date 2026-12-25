@@ -1,0 +1,36 @@
+{
+  "mode": "gemini",
+  "scope": "Sample PDF ingestion, grounded answer and follow-up. Not a quality benchmark.",
+  "ingestion": {
+    "pages": 12,
+    "chunks": 12,
+    "added": 12
+  },
+  "responses": [
+    {
+      "answer": "Binary search is an algorithm that compares the target to the middle element and discards half the remaining search range, requiring a sorted array [1]. In its iterative form, it takes $O(\\log n)$ time and $O(1)$ auxiliary space [1].",
+      "sources": [
+        {
+          "id": 1,
+          "source": "programming_notes.pdf",
+          "page": 1,
+          "excerpt": "Binary search\nBinary search requires a sorted array. It compares the target to the middle element and\ndiscards half the remaining search range. Binary search takes O(log n) time and O(1)\nauxiliary space in its iterative form.\nCodeForge-AI original sample notes | MIT License | Page 1"
+        }
+      ],
+      "latency_ms": 2846.94
+    },
+    {
+      "answer": "Binary search takes $O(\\log n)$ time in its iterative form [1].",
+      "sources": [
+        {
+          "id": 1,
+          "source": "programming_notes.pdf",
+          "page": 1,
+          "excerpt": "Binary search\nBinary search requires a sorted array. It compares the target to the middle element and\ndiscards half the remaining search range. Binary search takes O(log n) time and O(1)\nauxiliary space in its iterative form.\nCodeForge-AI original sample notes | MIT License | Page 1"
+        }
+      ],
+      "latency_ms": 4596.88
+    }
+  ],
+  "status": "passed"
+}

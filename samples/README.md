@@ -1,0 +1,1 @@
+These short programming notes were written for this project and are distributed under the repository MIT license. No external textbook or protected teaching material is included. Each topic occupies one PDF page. Regenerate the PDF with `python scripts/make_sample.py` after installing development dependencies.

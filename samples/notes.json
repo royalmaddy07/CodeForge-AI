@@ -1,0 +1,50 @@
+[
+  [
+    "Binary search",
+    "Binary search requires a sorted array. It compares the target to the middle element and discards half the remaining search range. Binary search takes O(log n) time and O(1) auxiliary space in its iterative form."
+  ],
+  [
+    "Linear search",
+    "Linear search checks elements one by one until a target is found or the collection ends. Linear search works on unsorted input. Its worst-case time is O(n) and auxiliary space is O(1)."
+  ],
+  [
+    "Stack",
+    "A stack uses last-in, first-out (LIFO) order. Push adds an item to the top and pop removes the top item. A stack supports function call tracking, undo operations, and balanced parentheses checking."
+  ],
+  [
+    "Queue",
+    "A queue uses first-in, first-out (FIFO) order. Enqueue adds an item at the rear; dequeue removes an item at the front. Breadth-first search uses a queue to visit nodes level by level."
+  ],
+  [
+    "Hash table",
+    "A hash table maps keys to array positions using a hash function. Collisions happen when different keys map to the same position. Chaining stores colliding entries in a bucket. Expected lookup time is O(1), but worst-case lookup is O(n)."
+  ],
+  [
+    "Merge sort",
+    "Merge sort divides an array into halves, recursively sorts each half, and merges the sorted halves. Merge sort has O(n log n) time complexity. The usual array implementation needs O(n) auxiliary space and is stable."
+  ],
+  [
+    "Recursion",
+    "Recursion solves a problem by calling the same function on smaller inputs. A base case stops recursion. Each recursive call uses a stack frame; missing a reachable base case can cause stack overflow."
+  ],
+  [
+    "Round robin scheduling",
+    "Round robin scheduling assigns each ready process a fixed time quantum. After its quantum expires, an unfinished process returns to the end of the ready queue. A very small quantum increases context-switch overhead."
+  ],
+  [
+    "Deadlock",
+    "Deadlock is a state in which processes wait indefinitely for resources held by each other. The four necessary conditions are mutual exclusion, hold and wait, no preemption, and circular wait. Breaking one condition prevents deadlock."
+  ],
+  [
+    "Virtual memory",
+    "Virtual memory gives each process a virtual address space mapped to physical memory. A page fault occurs when a referenced page is not resident in physical memory. The operating system loads the missing page from backing storage."
+  ],
+  [
+    "SQL joins",
+    "An INNER JOIN returns rows with matches in both tables. A LEFT JOIN returns all rows from the left table and matching rows from the right table. Unmatched right-side columns contain NULL in a LEFT JOIN."
+  ],
+  [
+    "Database transactions",
+    "A database transaction groups operations into a single unit. ACID means atomicity, consistency, isolation, and durability. Atomicity means all operations succeed together or none take effect. Durability means committed changes survive a restart."
+  ]
+]

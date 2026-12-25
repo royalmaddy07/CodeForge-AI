@@ -1,0 +1,158 @@
+[
+  {
+    "id": 1,
+    "question": "What does binary search require?",
+    "expected_page": 1,
+    "expected_passage": "sorted array"
+  },
+  {
+    "id": 2,
+    "question": "What is the time complexity of binary search?",
+    "expected_page": 1,
+    "expected_passage": "O(log n)"
+  },
+  {
+    "id": 3,
+    "question": "Does linear search work on unsorted input?",
+    "expected_page": 2,
+    "expected_passage": "unsorted input"
+  },
+  {
+    "id": 4,
+    "question": "What is the worst-case time of linear search?",
+    "expected_page": 2,
+    "expected_passage": "O(n)"
+  },
+  {
+    "id": 5,
+    "question": "What order does a stack use?",
+    "expected_page": 3,
+    "expected_passage": "LIFO"
+  },
+  {
+    "id": 6,
+    "question": "What does pop remove from a stack?",
+    "expected_page": 3,
+    "expected_passage": "top item"
+  },
+  {
+    "id": 7,
+    "question": "What order does a queue use?",
+    "expected_page": 4,
+    "expected_passage": "FIFO"
+  },
+  {
+    "id": 8,
+    "question": "Which structure does breadth-first search use?",
+    "expected_page": 4,
+    "expected_passage": "queue"
+  },
+  {
+    "id": 9,
+    "question": "What is a hash table collision?",
+    "expected_page": 5,
+    "expected_passage": "same position"
+  },
+  {
+    "id": 10,
+    "question": "How does hash table chaining work?",
+    "expected_page": 5,
+    "expected_passage": "bucket"
+  },
+  {
+    "id": 11,
+    "question": "What is merge sort time complexity?",
+    "expected_page": 6,
+    "expected_passage": "O(n log n)"
+  },
+  {
+    "id": 12,
+    "question": "Is merge sort stable?",
+    "expected_page": 6,
+    "expected_passage": "stable"
+  },
+  {
+    "id": 13,
+    "question": "Why does recursion need a base case?",
+    "expected_page": 7,
+    "expected_passage": "stops recursion"
+  },
+  {
+    "id": 14,
+    "question": "What does each recursive call use?",
+    "expected_page": 7,
+    "expected_passage": "stack frame"
+  },
+  {
+    "id": 15,
+    "question": "Which scheduling algorithm uses a time quantum?",
+    "expected_page": 8,
+    "expected_passage": "Round robin"
+  },
+  {
+    "id": 16,
+    "question": "What happens after a round robin quantum expires?",
+    "expected_page": 8,
+    "expected_passage": "ready queue"
+  },
+  {
+    "id": 17,
+    "question": "What are the four deadlock conditions?",
+    "expected_page": 9,
+    "expected_passage": "circular wait"
+  },
+  {
+    "id": 18,
+    "question": "How can deadlock be prevented?",
+    "expected_page": 9,
+    "expected_passage": "Breaking one condition"
+  },
+  {
+    "id": 19,
+    "question": "What is virtual memory?",
+    "expected_page": 10,
+    "expected_passage": "virtual address space"
+  },
+  {
+    "id": 20,
+    "question": "When does a page fault occur?",
+    "expected_page": 10,
+    "expected_passage": "not resident"
+  },
+  {
+    "id": 21,
+    "question": "What does an INNER JOIN return?",
+    "expected_page": 11,
+    "expected_passage": "matches in both tables"
+  },
+  {
+    "id": 22,
+    "question": "What does a LEFT JOIN return?",
+    "expected_page": 11,
+    "expected_passage": "all rows from the left table"
+  },
+  {
+    "id": 23,
+    "question": "What does ACID mean for a database transaction?",
+    "expected_page": 12,
+    "expected_passage": "atomicity"
+  },
+  {
+    "id": 24,
+    "question": "What does transaction durability mean?",
+    "expected_page": 12,
+    "expected_passage": "survive a restart"
+  },
+  {
+    "id": 25,
+    "question": "How do I bake a chocolate cake?",
+    "expected_page": null,
+    "expected_passage": null
+  },
+  {
+    "id": 26,
+    "question": "What is the weather forecast tomorrow?",
+    "expected_page": null,
+    "expected_passage": null
+  }
+]

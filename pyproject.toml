@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "CodeForge-AI"
+version = "0.1.0"
+description = "Document-grounded programming tutor with source citations and an ASCII terminal workspace."
+readme = "README.md"
+requires-python = ">=3.14"
+license = "MIT"
+authors = [{name = "Yash Patel"}]
+dynamic = ["dependencies"]
+
+[project.scripts]
+codeforge = "codeforge.cli:main"
+codeforge-ingest = "codeforge.ingestion:main"
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements-runtime.txt"]}
+
+[tool.setuptools.packages.find]
+include = ["codeforge*"]
+
+[tool.setuptools.package-data]
+"codeforge.ui" = ["*.css", "*.svg"]

@@ -204,7 +204,8 @@ def test_video_duration_limit_before_provider(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("fail", [False, True])
-def test_provider_video_cleanup_and_clip_offsets(tmp_path, fail):
+def test_provider_video_cleanup_and_clip_offsets(tmp_path, fail, monkeypatch):
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-only-placeholder")
     from google.genai import types
     deleted, calls = [], []
     uploaded = SimpleNamespace(name="files/test", uri="https://example.test/video", mime_type="video/mp4",
@@ -229,7 +230,8 @@ def test_provider_video_cleanup_and_clip_offsets(tmp_path, fail):
     assert deleted == [{"name": "files/test"}]
 
 
-def test_truncated_provider_output_is_rejected():
+def test_truncated_provider_output_is_rejected(monkeypatch):
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-only-placeholder")
     from google.genai import types
     extractor = MediaExtractor(Settings(mode="gemini"))
     extractor._client = SimpleNamespace(models=SimpleNamespace(generate_content=lambda **k:

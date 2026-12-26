@@ -1,0 +1,56 @@
+{
+  "fixture": "Original synthetic observatory information; video is silent.",
+  "model": "gemini-2.5-flash",
+  "results": [
+    {
+      "format": "txt",
+      "passed": true,
+      "chunks": 1,
+      "answer": "Atlas Observatory tickets cost 12 credits [1].",
+      "locations": [
+        "Lines 1\u20131"
+      ],
+      "elapsed_seconds": 3.37
+    },
+    {
+      "format": "docx",
+      "passed": true,
+      "chunks": 1,
+      "answer": "Atlas Observatory tickets cost 12 credits [1].",
+      "locations": [
+        "Section 1: Atlas Observatory"
+      ],
+      "elapsed_seconds": 3.1
+    },
+    {
+      "format": "png",
+      "passed": true,
+      "chunks": 1,
+      "answer": "Atlas Observatory tickets cost 12 credits [1].",
+      "locations": [
+        "Image"
+      ],
+      "elapsed_seconds": 4.98
+    },
+    {
+      "format": "pdf",
+      "passed": true,
+      "chunks": 1,
+      "answer": "Atlas Observatory tickets cost 12 credits [1].",
+      "locations": [
+        "Page 1"
+      ],
+      "elapsed_seconds": 5.24
+    },
+    {
+      "format": "mp4",
+      "passed": true,
+      "chunks": 1,
+      "answer": "Atlas Observatory tickets cost 12 credits [1].",
+      "locations": [
+        "00:00\u201300:02"
+      ],
+      "elapsed_seconds": 14.52
+    }
+  ]
+}

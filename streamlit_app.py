@@ -7,8 +7,8 @@ try:
     secrets = st.secrets.to_dict()
 except StreamlitSecretNotFoundError:
     secrets = {}
-for key in ("GOOGLE_API_KEY", "TUTOR_MODE", "GEMINI_MODEL", "TUTOR_DATA_DIR", "CODEFORGE_USERS", "CODEFORGE_REQUIRE_AUTH",
-            "CODEFORGE_QUESTIONS_PER_DAY", "CODEFORGE_GLOBAL_QUESTIONS_PER_DAY", "CODEFORGE_UPLOADS_PER_DAY"):
+for key in ("GOOGLE_API_KEY", "TUTOR_MODE", "GEMINI_MODEL", "TUTOR_DATA_DIR",
+            "CODEFORGE_QUESTIONS_PER_DAY", "CODEFORGE_GLOBAL_QUESTIONS_PER_DAY", "CODEFORGE_UPLOADS_PER_DAY", "CODEFORGE_PUBLIC_ACCESS", "CODEFORGE_GUEST_DAILY_LIMIT"):
     if key in secrets:
         os.environ.setdefault(key, str(secrets[key]))
 

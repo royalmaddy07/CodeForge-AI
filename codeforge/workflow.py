@@ -39,9 +39,14 @@ def build_graph(settings, store, model=None):
         docs = state["documents"]
         if not docs:
             return {"answer": ABSTENTION, "sources": []}
-        sources = [{"id": i, "source": d.metadata["source"], "page": d.metadata["page"], "excerpt": d.page_content} for i,d in enumerate(docs,1)]
+        sources = [{"id": i, "source": d.metadata["source"], "page": d.metadata["page"],
+                    "location": d.metadata.get("location", f"Page {d.metadata['page']}"),
+                    "source_type": d.metadata.get("source_type", "pdf"),
+                    "extraction": d.metadata.get("extraction", "text"), "excerpt": d.page_content,
+                    **{key: d.metadata[key] for key in ("start_seconds", "end_seconds") if key in d.metadata}}
+                   for i,d in enumerate(docs,1)]
         if model:
-            context = "\n\n".join(f"SOURCE [{s['id']}] {s['source']}, page {s['page']}\n{s['excerpt']}" for s in sources)
+            context = "\n\n".join(f"SOURCE [{s['id']}] {s['source']}, {s['location']} ({s['extraction']})\n{s['excerpt']}" for s in sources)
             answer = response_text(model.invoke([SystemMessage(content=SYSTEM_PROMPT), HumanMessage(content=f"HISTORY:\n{bounded_history(state['history'], settings.history_chars)}\n{context}\nRESOLVED QUESTION: {state['query']}\nORIGINAL QUESTION: {state['question']}")]))
             if not validate_citations(answer, len(sources)):
                 return {"answer": ABSTENTION, "sources": []}

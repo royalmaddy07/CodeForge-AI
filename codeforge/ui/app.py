@@ -7,13 +7,14 @@ import uuid
 import streamlit as st
 
 from codeforge.config import Settings, TutorError
-from codeforge.ingestion import ingest_pdf
+from codeforge.ingestion import SUPPORTED_EXTENSIONS, ingest_file, upload_limit
 from codeforge.storage.conversations import ConversationStore
 from codeforge.storage.vectors import get_vector_store
 from codeforge.workflow import Tutor
-from codeforge.ui.auth import login
 from codeforge.security import workspace_id
 from codeforge.storage.limits import UsageLimiter
+from codeforge.ui.components import section, message
+import os
 
 ASSETS = Path(__file__).parent
 
@@ -22,38 +23,16 @@ def new_conversation():
     st.session_state.session = str(uuid.uuid4())
 
 
-def section(label):
-    st.markdown(f'<div class="section-label">{escape(label)}</div>', unsafe_allow_html=True)
-
-
-def show_sources(sources):
-    if not sources:
-        return
-    with st.expander(f"[+] SOURCES / {len(sources):02d} passages"):
-        for source in sources:
-            label = f"[{source['id']}] {source['source']} :: PAGE {source['page']:02d}"
-            st.markdown(f'<div class="source-label">{escape(label)}</div>', unsafe_allow_html=True)
-            st.text(source["excerpt"])
-
-
-def message(role, text, sources=None):
-    avatar = ASSETS / ("user.svg" if role == "user" else "tutor.svg")
-    with st.chat_message(role, avatar=str(avatar)):
-        st.caption("YOU / INPUT" if role == "user" else "CODEFORGE / RESPONSE")
-        st.markdown(text)
-        show_sources(sources)
-
-
 def empty_workspace(has_documents):
     eyebrow = "[ READY FOR INPUT ]" if has_documents else "[ AWAITING DOCUMENTS ]"
     title = "Your notes. Your next breakthrough."
-    description = "Ask a question, follow a thread, and trace every answer back to the page." if has_documents else "A quiet workspace for understanding your programming notes. Add a PDF to start a conversation grounded in your own material."
+    description = "Ask a question, follow a thread, and trace every answer back to its source." if has_documents else "Upload documents, images, or videos. Ask questions grounded in your material, with citations you can inspect."
     st.markdown(f'<div class="hero"><div class="eyebrow">{eyebrow}</div><h2>{title}</h2><p>{description}</p></div>', unsafe_allow_html=True)
-    for column, number, label, text in zip(st.columns(3), ["01", "02", "03"], ["ADD YOUR MATERIAL", "ASK THE QUESTION", "FOLLOW THE EVIDENCE"], ["Upload a text-based PDF in the document panel.", "Explore a concept. Ask a follow-up. Keep the context.", "Open a citation to inspect the exact source passage."]):
+    for column, number, label, text in zip(st.columns(3), ["01", "02", "03"], ["ADD YOUR MATERIAL", "ASK THE QUESTION", "FOLLOW THE EVIDENCE"], ["Upload a PDF, Word file, image, video, or text file.", "Ask about any topic in your files. Follow up in the same conversation.", "Inspect source excerpts with page, section, or video timestamps."]):
         with column:
             st.markdown(f'<div class="step"><b>[{number}] {label}</b><p>{text}</p></div>', unsafe_allow_html=True)
     section("// SUGGESTED INPUT")
-    st.code('> Explain the main concepts in these notes.\n> What is the time complexity, and why?\n> Compare these approaches using the document.', language=None)
+    st.code('> Summarize the key points in these files.\n> Explain the chart in the image.\n> What happens in the video, and when?', language=None)
 
 
 def main():
@@ -63,9 +42,18 @@ def main():
         new_conversation()
     try:
         settings = Settings.from_env()
-        principal = login(settings)
-        if "session" not in st.session_state:
-            new_conversation()
+        if os.getenv("CODEFORGE_PUBLIC_ACCESS", "true").lower() == "true" and not st.session_state.get("private_workspace"):
+            from codeforge.ui.guest import guest_workspace
+            guest_workspace(settings)
+            return
+        if os.getenv("CODEFORGE_PUBLIC_ACCESS", "true").lower() == "true":
+            with st.sidebar:
+                if st.button("[<] Back to open workspace", use_container_width=True):
+                    st.session_state.private_workspace = False
+                    st.rerun()
+        if "visitor_id" not in st.session_state:
+            st.session_state.visitor_id = str(uuid.uuid4())
+        principal = st.session_state.visitor_id
         settings.require_key()
         memory = ConversationStore(settings.root / "conversations.sqlite3")
         with st.sidebar:
@@ -74,7 +62,7 @@ def main():
             st.button("[+] New conversation", on_click=new_conversation, use_container_width=True)
             with st.expander("[~] Session controls"):
                 session = st.text_input("Conversation ID", key="session", max_chars=100)
-                st.caption("Keep this ID to reopen your conversation on this installation.")
+                st.caption("Use this ID to reopen a conversation during this browser session.")
                 if st.button("[x] Clear messages", use_container_width=True):
                     memory.clear(workspace_id(principal, session))
                     st.rerun()
@@ -86,16 +74,24 @@ def main():
         limiter = UsageLimiter(settings.root / "usage.sqlite3")
         with st.sidebar:
             section("// DOCUMENTS")
-            uploaded = st.file_uploader("Add a PDF", type=["pdf"], help="Text-based PDFs, up to 10 MB and 200 pages.")
+            uploaded = st.file_uploader("Add a file", type=list(SUPPORTED_EXTENSIONS),
+                                        help="PDF, DOCX, TXT, Markdown, PNG, JPEG, WebP; MP4, MOV, M4V, WebM, AVI, MPEG. Documents/images: 10 MB. Videos: 50 MB, three minutes.")
+            st.caption("PDF / WORD / TEXT / IMAGE / VIDEO")
+            st.caption("Documents and images: 10 MB. Videos: 50 MB, three minutes. PDFs: 200 pages, up to 20 visual/scanned pages.")
+            if settings.mode == "gemini":
+                st.caption("Images, visual PDF pages and video are sent to Google for extraction. Answers use extracted content; unclear details may be missed.")
+            else:
+                st.caption("Offline supports text PDFs, text-only DOCX, TXT and Markdown. Images, visual PDFs and video require Gemini mode.")
             if st.button("[>] Index document", disabled=uploaded is None, type="primary", use_container_width=True):
-                if uploaded.size > settings.max_upload_bytes:
-                    raise TutorError("PDF exceeds the 10 MB upload limit.")
+                suffix = Path(uploaded.name).suffix.lower()
+                if uploaded.size > upload_limit(suffix, settings):
+                    raise TutorError("File exceeds the upload limit: 10 MB for documents/images, 50 MB for videos.")
                 limiter.consume(principal, "upload", per_minute=2, per_day=settings.uploads_per_day, global_daily=50)
                 with tempfile.TemporaryDirectory() as directory:
-                    path = Path(directory) / "upload.pdf"
+                    path = Path(directory) / ("upload" + suffix)
                     path.write_bytes(uploaded.getvalue())
                     with st.spinner("Reading and indexing..."):
-                        stats = ingest_pdf(path, store, settings, source_name=uploaded.name)
+                        stats = ingest_file(path, store, settings, source_name=uploaded.name)
                 st.success("Document indexed." if stats["added"] else "This document is already indexed.")
             metadata = store.get(include=["metadatas"])["metadatas"]
             filenames = sorted({item["source"] for item in metadata})
@@ -120,7 +116,7 @@ def main():
         for turn in history:
             message("user", turn["question"])
             message("assistant", turn["answer"], turn["sources"])
-        question = st.chat_input("> Ask your notes..." if filenames else "> Add a PDF to begin", disabled=not filenames)
+        question = st.chat_input("> Ask your notes..." if filenames else "> Add a file to begin", disabled=not filenames)
         if question:
             message("user", question)
             with st.spinner("Searching sources and composing response..."):

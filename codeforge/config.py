@@ -20,6 +20,7 @@ class Settings:
     questions_per_day: int = 100
     global_questions_per_day: int = 500
     uploads_per_day: int = 10
+    guest_questions_per_day: int = 50
 
     @classmethod
     def from_env(cls):
@@ -30,7 +31,8 @@ class Settings:
             limits = {field: int(os.getenv(variable, default)) for field,variable,default in [
                 ("questions_per_day","CODEFORGE_QUESTIONS_PER_DAY","100"),
                 ("global_questions_per_day","CODEFORGE_GLOBAL_QUESTIONS_PER_DAY","500"),
-                ("uploads_per_day","CODEFORGE_UPLOADS_PER_DAY","10")]}
+                ("uploads_per_day","CODEFORGE_UPLOADS_PER_DAY","10"),
+                ("guest_questions_per_day","CODEFORGE_GUEST_DAILY_LIMIT","50")]}
             if any(value < 1 for value in limits.values()):
                 raise ValueError()
         except ValueError:

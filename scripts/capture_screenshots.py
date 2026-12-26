@@ -17,7 +17,7 @@ with socket.socket() as reservation:
     reservation.bind(("127.0.0.1", 0))
     port = reservation.getsockname()[1]
 with tempfile.TemporaryDirectory() as temp:
-    env = dict(os.environ,TUTOR_MODE=args.mode,TUTOR_DATA_DIR=temp,CODEFORGE_REQUIRE_AUTH="false")
+    env = dict(os.environ,TUTOR_MODE=args.mode,TUTOR_DATA_DIR=temp,CODEFORGE_PUBLIC_ACCESS="false")
     process = subprocess.Popen([sys.executable,"-m","streamlit","run",str(root/"streamlit_app.py"),"--server.headless=true",f"--server.port={port}","--browser.gatherUsageStats=false"],cwd=root,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     try:
         for _ in range(100):

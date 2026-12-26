@@ -21,7 +21,7 @@ def main():
                 result = tutor.ask(question,args.session)
                 print(result["answer"])
                 for source in result["sources"]:
-                    print(f"[{source['id']}] {source['source']}, page {source['page']}")
+                    print(f"[{source['id']}] {source['source']}, {source.get('location', 'Page ' + str(source['page']))}")
             except TutorError as exc:
                 print(exc)
     except (EOFError, KeyboardInterrupt):

@@ -1,13 +1,13 @@
 {
   "mode": "offline hashed-word retrieval + verbatim excerpts; NOT Gemini answer quality",
   "python": "3.14.3",
-  "generated_at": "2026-12-25T18:02:55.456901+00:00",
+  "generated_at": "2026-12-26T06:47:05.505894+00:00",
   "questions": 26,
   "retrieval_hit_at_3": 0.9583333333333334,
   "unanswerable_abstention_rate": 1.0,
   "citation_format_valid_rate": 1.0,
-  "median_response_ms": 9.915,
-  "p95_response_ms": 12.38,
+  "median_response_ms": 8.785,
+  "p95_response_ms": 9.54,
   "notes": "Warm local query timing includes graph, retrieval and SQLite write; excludes indexing and startup. Synthetic same-author dataset; no semantic citation correctness or live API latency measurement.",
   "results": [
     {
@@ -20,7 +20,7 @@
         1,
         2
       ],
-      "latency_ms": 14.0,
+      "latency_ms": 11.93,
       "citation_valid": true
     },
     {
@@ -34,7 +34,7 @@
         2,
         6
       ],
-      "latency_ms": 11.34,
+      "latency_ms": 9.08,
       "citation_valid": true
     },
     {
@@ -47,7 +47,7 @@
         2,
         1
       ],
-      "latency_ms": 10.28,
+      "latency_ms": 8.86,
       "citation_valid": true
     },
     {
@@ -61,7 +61,7 @@
         1,
         5
       ],
-      "latency_ms": 9.86,
+      "latency_ms": 9.88,
       "citation_valid": true
     },
     {
@@ -74,7 +74,7 @@
         3,
         7
       ],
-      "latency_ms": 9.69,
+      "latency_ms": 9.18,
       "citation_valid": true
     },
     {
@@ -88,7 +88,7 @@
         7,
         11
       ],
-      "latency_ms": 9.96,
+      "latency_ms": 8.71,
       "citation_valid": true
     },
     {
@@ -100,7 +100,7 @@
       "retrieved_pages": [
         4
       ],
-      "latency_ms": 10.47,
+      "latency_ms": 8.53,
       "citation_valid": true
     },
     {
@@ -114,7 +114,7 @@
         1,
         2
       ],
-      "latency_ms": 9.58,
+      "latency_ms": 8.27,
       "citation_valid": true
     },
     {
@@ -127,7 +127,7 @@
         5,
         11
       ],
-      "latency_ms": 9.87,
+      "latency_ms": 8.8,
       "citation_valid": true
     },
     {
@@ -140,7 +140,7 @@
         5,
         11
       ],
-      "latency_ms": 10.49,
+      "latency_ms": 9.54,
       "citation_valid": true
     },
     {
@@ -152,7 +152,7 @@
       "retrieved_pages": [
         6
       ],
-      "latency_ms": 9.75,
+      "latency_ms": 8.49,
       "citation_valid": true
     },
     {
@@ -164,7 +164,7 @@
       "retrieved_pages": [
         6
       ],
-      "latency_ms": 10.11,
+      "latency_ms": 8.44,
       "citation_valid": true
     },
     {
@@ -176,7 +176,7 @@
       "retrieved_pages": [
         7
       ],
-      "latency_ms": 10.26,
+      "latency_ms": 8.49,
       "citation_valid": true
     },
     {
@@ -188,7 +188,7 @@
       "retrieved_pages": [
         7
       ],
-      "latency_ms": 9.65,
+      "latency_ms": 8.62,
       "citation_valid": true
     },
     {
@@ -201,7 +201,7 @@
         8,
         4
       ],
-      "latency_ms": 9.25,
+      "latency_ms": 8.95,
       "citation_valid": true
     },
     {
@@ -213,7 +213,7 @@
       "retrieved_pages": [
         8
       ],
-      "latency_ms": 10.28,
+      "latency_ms": 8.85,
       "citation_valid": true
     },
     {
@@ -225,7 +225,7 @@
       "retrieved_pages": [
         9
       ],
-      "latency_ms": 9.16,
+      "latency_ms": 8.9,
       "citation_valid": true
     },
     {
@@ -238,7 +238,7 @@
         7,
         9
       ],
-      "latency_ms": 9.19,
+      "latency_ms": 8.47,
       "citation_valid": true
     },
     {
@@ -250,7 +250,7 @@
       "retrieved_pages": [
         10
       ],
-      "latency_ms": 8.94,
+      "latency_ms": 8.48,
       "citation_valid": true
     },
     {
@@ -263,7 +263,7 @@
         10,
         5
       ],
-      "latency_ms": 9.64,
+      "latency_ms": 8.77,
       "citation_valid": true
     },
     {
@@ -275,7 +275,7 @@
       "retrieved_pages": [
         11
       ],
-      "latency_ms": 9.05,
+      "latency_ms": 8.39,
       "citation_valid": true
     },
     {
@@ -287,7 +287,7 @@
       "retrieved_pages": [
         11
       ],
-      "latency_ms": 8.75,
+      "latency_ms": 8.61,
       "citation_valid": true
     },
     {
@@ -299,7 +299,7 @@
       "retrieved_pages": [
         12
       ],
-      "latency_ms": 12.38,
+      "latency_ms": 8.59,
       "citation_valid": true
     },
     {
@@ -311,7 +311,7 @@
       "retrieved_pages": [
         12
       ],
-      "latency_ms": 11.29,
+      "latency_ms": 9.24,
       "citation_valid": true
     },
     {
@@ -321,7 +321,7 @@
       "expected_passage": null,
       "hit": true,
       "retrieved_pages": [],
-      "latency_ms": 12.32,
+      "latency_ms": 9.28,
       "citation_valid": true
     },
     {
@@ -331,7 +331,7 @@
       "expected_passage": null,
       "hit": true,
       "retrieved_pages": [],
-      "latency_ms": 13.13,
+      "latency_ms": 9.0,
       "citation_valid": true
     }
   ]

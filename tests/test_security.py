@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -61,26 +60,50 @@ def test_global_limit_cannot_be_bypassed_with_new_user(tmp_path):
         assert conn.execute("SELECT count(*) FROM usage WHERE principal='bob'").fetchone()[0] == 0
 
 
-def test_login_logout_and_no_unauthenticated_workspace(tmp_path,monkeypatch):
+def test_upload_workspace_needs_no_login_and_isolates_browsers(tmp_path,monkeypatch):
+    # Existing deployment settings must not bring back the removed sign-in gate.
     monkeypatch.setenv("CODEFORGE_REQUIRE_AUTH","true")
-    monkeypatch.setenv("CODEFORGE_USERS",json.dumps({"alice":hash_password(PASSWORD)}))
+    monkeypatch.setenv("CODEFORGE_USERS","{}")
+    monkeypatch.setenv("CODEFORGE_PUBLIC_ACCESS","false")
     monkeypatch.setenv("TUTOR_MODE","offline")
     monkeypatch.setenv("TUTOR_DATA_DIR",str(tmp_path))
     app = AppTest.from_file(str(ROOT/"streamlit_app.py"),default_timeout=40).run()
     assert not app.exception
-    assert not app.chat_input
-    assert not (tmp_path/"chroma").exists()
-    app.text_input[0].set_value("alice")
-    app.text_input[1].set_value("incorrect")
-    app.button[0].click().run()
-    assert app.error[0].value == "Invalid username or password."
-    app.text_input[1].set_value(PASSWORD)
-    app.button[0].click().run()
-    assert not app.exception
-    assert app.session_state["authenticated_user"] == "alice"
+    assert not app.error
     assert app.chat_input
-    next(b for b in app.button if b.label == "[<] Sign out").click().run()
-    assert not app.chat_input
+    assert all(field.label not in {"Username", "Password"} for field in app.text_input)
+    visitor = app.session_state["visitor_id"]
+    other = AppTest.from_file(str(ROOT/"streamlit_app.py"),default_timeout=40).run()
+    assert not other.exception
+    assert not other.error
+    assert other.session_state["visitor_id"] != visitor
+    session = app.session_state["session"]
+    memory = ConversationStore(tmp_path/"conversations.sqlite3")
+    memory.append(workspace_id(visitor,session),"private question","private answer",[])
+    other.text_input[0].set_value(session).run()
+    assert not other.chat_message
+    app.run()
+    assert len(app.chat_message) == 2
+
+
+def test_sample_to_upload_workspace_without_account(tmp_path,monkeypatch):
+    monkeypatch.setenv("CODEFORGE_PUBLIC_ACCESS","true")
+    monkeypatch.setenv("TUTOR_MODE","offline")
+    monkeypatch.setenv("TUTOR_DATA_DIR",str(tmp_path))
+    monkeypatch.setenv("CODEFORGE_USERS","{}")
+    app = AppTest.from_file(str(ROOT/"streamlit_app.py"),default_timeout=40).run()
+    assert not app.exception
+    next(b for b in app.button if b.label == "[>] Upload your own documents").click().run()
+    assert not app.exception
+    assert not app.error
+    assert app.chat_input[0].disabled
+    assert any(b.label == "[>] Index document" for b in app.button)
+    visitor = app.session_state["visitor_id"]
+    next(b for b in app.button if b.label == "[<] Back to open workspace").click().run()
+    assert not app.exception
+    assert not app.chat_input[0].disabled
+    next(b for b in app.button if b.label == "[>] Upload your own documents").click().run()
+    assert app.session_state["visitor_id"] == visitor
 
 
 def test_invalid_quota_config(monkeypatch):
